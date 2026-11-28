@@ -29,7 +29,19 @@ class PagesBuildTests(unittest.TestCase):
             self.assertTrue((out / "directory/guides/bacalar/index.html").is_file())
             self.assertTrue((out / "directory/match/index.html").is_file())
             self.assertFalse((out / "directory/.quiet-places-build").exists())
-            self.assertTrue((out / "index.html").is_file())
+            for path, title, badge, heading in (
+                ("index.html", "Directory and releases", "Releases", "Release notes"),
+                ("es/index.html", "Directorio y versiones", "Versiones", "Notas de versión"),
+            ):
+                with self.subTest(landing=path):
+                    landing = (out / path).read_text(encoding="utf-8")
+                    self.assertIn(f"<title>Quiet Places | {title}</title>", landing)
+                    self.assertIn(f'<p class="status">{badge}</p>', landing)
+                    self.assertIn(f'<h2 id="version">{heading}</h2>', landing)
+                    self.assertIn(
+                        'href="https://github.com/adventurewave-labs/quiet-places/releases"',
+                        landing,
+                    )
             namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
             root = ElementTree.parse(out / "sitemap.xml")
             urls = [node.text for node in root.iter(namespace + "loc")]
