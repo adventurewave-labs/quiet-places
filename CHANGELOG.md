@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.3
+
+### English
+
+- The English and Spanish landing pages use version-neutral release labels that stay accurate across releases.
+
+### Español
+
+- Las portadas en inglés y español usan etiquetas de versión sin números que siguen vigentes con cada lanzamiento.
+
 ## v0.1.1 (2026-11-23)
 
 ### English
