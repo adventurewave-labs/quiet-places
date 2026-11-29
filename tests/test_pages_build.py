@@ -1,16 +1,66 @@
+from html.parser import HTMLParser
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.parse import urljoin
 from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class HeaderLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_header = False
+        self.links = {}
+        self.anchor = None
+        self.label = ""
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "header":
+            self.in_header = True
+        if self.in_header and tag == "a":
+            self.anchor = dict(attrs)
+            self.label = ""
+
+    def handle_data(self, data):
+        if self.anchor is not None:
+            self.label += data
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self.anchor is not None:
+            self.links[self.label.strip()] = self.anchor
+            self.anchor = None
+        if tag == "header":
+            self.in_header = False
+
+
 class PagesBuildTests(unittest.TestCase):
+    def test_landing_navigation_resolves_to_clean_urls(self):
+        for path, switch_label, switch_lang, target, guide_label, guide_href in (
+            ("", "Español", "es", "es/", "Guides", "directory/guides/"),
+            ("es/", "English", "en", "", "Guías", "../directory/es/guias/"),
+        ):
+            header = HeaderLinks()
+            header.feed((ROOT / "docs" / path / "index.html").read_text(encoding="utf-8"))
+            switch = header.links[switch_label]
+            self.assertEqual(switch["lang"], switch_lang)
+            self.assertEqual(switch["hreflang"], switch_lang)
+            self.assertEqual(header.links[guide_label]["href"], guide_href)
+            for base in (
+                "https://adventurewave-labs.github.io/quiet-places/",
+                "https://preview.example.test/staging/quiet-places/",
+            ):
+                for entry in ("", "index.html"):
+                    with self.subTest(url=base + path + entry):
+                        source = base + path + entry
+                        self.assertEqual(urljoin(source, header.links["Quiet Places"]["href"]), base + path)
+                        self.assertEqual(urljoin(source, switch["href"]), base + target)
+
     def test_project_subpath_supports_place_and_language_navigation(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "pages"

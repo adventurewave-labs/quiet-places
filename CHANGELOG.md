@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.5
+
+### English
+
+- The Quiet Places logo and language switch open the clean landing page URLs in English and Spanish.
+
+### Español
+
+- El logotipo de Quiet Places y el selector de idioma abren las direcciones de las portadas en inglés y español sin `index.html`.
+
 ## v0.1.4
 
 ### English
