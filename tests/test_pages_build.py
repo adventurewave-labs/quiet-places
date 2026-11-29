@@ -29,12 +29,21 @@ class PagesBuildTests(unittest.TestCase):
             self.assertTrue((out / "directory/guides/bacalar/index.html").is_file())
             self.assertTrue((out / "directory/match/index.html").is_file())
             self.assertFalse((out / "directory/.quiet-places-build").exists())
-            for path, title, badge, heading in (
-                ("index.html", "Directory and releases", "Releases", "Release notes"),
-                ("es/index.html", "Directorio y versiones", "Versiones", "Notas de versión"),
+            for path, title, badge, heading, guide_href, guide_label in (
+                ("index.html", "Directory and releases", "Releases", "Release notes",
+                 "directory/guides/", "Guides"),
+                ("es/index.html", "Directorio y versiones", "Versiones", "Notas de versión",
+                 "../directory/es/guias/", "Guías"),
             ):
                 with self.subTest(landing=path):
                     landing = (out / path).read_text(encoding="utf-8")
+                    header = landing.partition("<header ")[2].partition("</header>")[0]
+                    nav = header.partition("<nav ")[2].partition("</nav>")[0]
+                    self.assertIn(f'<a href="{guide_href}">{guide_label}</a>', nav)
+                    self.assertTrue(
+                        ((out / path).parent / guide_href / "index.html").is_file(),
+                        f"Missing built guide index for {path}",
+                    )
                     self.assertIn(f"<title>Quiet Places | {title}</title>", landing)
                     self.assertIn(f'<p class="status">{badge}</p>', landing)
                     self.assertIn(f'<h2 id="version">{heading}</h2>', landing)
