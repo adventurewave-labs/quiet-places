@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.4
+
+### English
+
+- Open the relocation guides directly from the landing page navigation.
+
+### Español
+
+- Abre las guías de mudanza desde la navegación de la portada.
+
 ## v0.1.3
 
 ### English
