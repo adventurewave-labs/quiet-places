@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.6
+
+### English
+
+- Open the residency matching program directly from the Residencies card on the landing page.
+
+### Español
+
+- Abre el programa de vinculación de residencias desde la tarjeta Residencias de la portada.
+
 ## v0.1.5
 
 ### English
