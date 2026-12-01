@@ -40,6 +40,25 @@ class HeaderLinks(HTMLParser):
 
 
 class PagesBuildTests(unittest.TestCase):
+    def test_residency_cards_link_to_localized_matching_pages(self):
+        base = "https://adventurewave-labs.github.io/quiet-places/"
+        for path, heading, href, label, destination, destination_heading in (
+            ("", "Residencies", "directory/match/", "Explore residency matching",
+             "directory/match/", "Residency match"),
+            ("es/", "Residencias", "../directory/es/vinculacion/",
+             "Explora la vinculación de residencias", "directory/es/vinculacion/",
+             "Vinculación de residencias"),
+        ):
+            with self.subTest(landing=path):
+                landing = (ROOT / "docs" / path / "index.html").read_text(encoding="utf-8")
+                card = landing.split(f"<h3>{heading}</h3>", 1)[1].split("</li>", 1)[0]
+                self.assertEqual(card.count("<a "), 1)
+                self.assertIn(f'<a class="text-link" href="{href}">{label}</a>', card)
+                for entry in ("", "index.html"):
+                    self.assertEqual(urljoin(base + path + entry, href), base + destination)
+                target = (ROOT / "docs" / destination / "index.html").read_text(encoding="utf-8")
+                self.assertIn(f"<h1>{destination_heading}</h1>", target)
+
     def test_landing_navigation_resolves_to_clean_urls(self):
         for path, switch_label, switch_lang, target, guide_label, guide_href in (
             ("", "Español", "es", "es/", "Guides", "directory/guides/"),
