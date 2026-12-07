@@ -4,15 +4,15 @@
 
 Quiet Places is a bilingual directory of calm towns, artist residencies, wellness hubs, and retreat houses in Mexico. The directory includes **25 place profiles, five relocation guides, and residency program pages** in English and Spanish.
 
-[Landing page](https://adventurewave-labs.github.io/quiet-places/) · [En español](https://adventurewave-labs.github.io/quiet-places/es/) · [Download v0.1.1](https://github.com/adventurewave-labs/quiet-places/releases/tag/v0.1.1)
+[Landing page](https://adventurewave-labs.github.io/quiet-places/) · [En español](https://adventurewave-labs.github.io/quiet-places/es/) · [Latest release and downloads](https://github.com/adventurewave-labs/quiet-places/releases/latest)
 
 ## Use the directory
 
 Each profile links to a verifiable source and the place’s own contact channels. The relocation guides cover visas, healthcare, banking, and internet for five towns, plus monthly costs where figures are available. The residency pages explain the program for artists, practitioners, and hosts.
 
 - [Browse the live directory](https://adventurewave-labs.github.io/quiet-places/directory/)
-- [Versioned site archive](https://github.com/adventurewave-labs/quiet-places/releases/download/v0.1.1/quiet-places-v0.1.1-site.tar.gz)
-- [Release notes](CHANGELOG.md) and [download checksums](https://github.com/adventurewave-labs/quiet-places/releases/download/v0.1.1/SHA256SUMS)
+- [Find the site archive on the latest release page](https://github.com/adventurewave-labs/quiet-places/releases/latest). Under Assets, download `quiet-places-vX.Y.Z-site.tar.gz`.
+- [Release notes](CHANGELOG.md) and [download checksums](https://github.com/adventurewave-labs/quiet-places/releases/latest/download/SHA256SUMS)
 - [Infographic SVG](docs/assets/quiet-places-infographic.svg) and [infographic PNG](docs/assets/quiet-places-infographic.png)
 
 ## Build and preview from source
