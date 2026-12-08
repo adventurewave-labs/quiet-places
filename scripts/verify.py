@@ -57,6 +57,8 @@ def check(url):
         try:
             return fetch(url, method)
         except urllib.error.HTTPError as e:
+            if method == "HEAD" and e.code == 404:
+                continue  # Some hosts serve the URL only on GET.
             if e.code in (403, 405, 501):
                 continue  # host rejects this method; try the other
             return None, f"HTTP {e.code}"
