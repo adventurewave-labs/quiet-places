@@ -44,7 +44,9 @@ def write_discovery(output, origin):
         "English directory": base + "directory/",
         "Directorio en español": base + "directory/es/",
         "Relocation guides": base + "directory/guides/",
+        "Guías de reubicación": base + "directory/es/guias/",
         "Residency program": base + "directory/match/",
+        "Programa de residencias": base + "directory/es/vinculacion/",
         "Directory sources and context": base + "directory/llms.txt",
         "Full directory context": base + "directory/llms-full.txt",
     }
