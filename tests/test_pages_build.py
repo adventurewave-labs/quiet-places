@@ -1,6 +1,7 @@
 from html.parser import HTMLParser
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -40,6 +41,47 @@ class HeaderLinks(HTMLParser):
 
 
 class PagesBuildTests(unittest.TestCase):
+    def test_shared_discovery_links_resolve_under_site_base(self):
+        links = {
+            "About Quiet Places": "",
+            "Presentación en español": "es/",
+            "English directory": "directory/",
+            "Directorio en español": "directory/es/",
+            "Relocation guides": "directory/guides/",
+            "Guías de reubicación": "directory/es/guias/",
+            "Residency program": "directory/match/",
+            "Programa de residencias": "directory/es/vinculacion/",
+            "Directory sources and context": "directory/llms.txt",
+            "Full directory context": "directory/llms-full.txt",
+        }
+        for base in ("https://example.test/", "https://example.test/qp-preview/"):
+            with self.subTest(base=base), tempfile.TemporaryDirectory() as directory:
+                out = Path(directory) / "pages"
+                subprocess.run(
+                    [sys.executable, str(ROOT / "scripts/build_pages.py"),
+                     "--out", str(out), "--base-url", base],
+                    check=True, capture_output=True,
+                )
+                discovery = out / "llms.txt"
+                content = discovery.read_text(encoding="utf-8")
+                for label, path in links.items():
+                    with self.subTest(label=label):
+                        self.assertIn(f"- [{label}]({base}{path})", content.splitlines())
+                        target = out / path
+                        if not path or path.endswith("/"):
+                            target /= "index.html"
+                        self.assertTrue(target.is_file(), target)
+                for path in ("", "es/"):
+                    with self.subTest(landing=path):
+                        landing = (out / path / "index.html").read_text(encoding="utf-8")
+                        refs = re.findall(r'<link rel="describedby" type="text/plain" href="([^"]+)">',
+                                          landing)
+                        for entry in ("", "index.html"):
+                            self.assertEqual(
+                                [urljoin(base + path + entry, href) for href in refs],
+                                [base + discovery.name],
+                            )
+
     def test_residency_cards_link_to_localized_matching_pages(self):
         base = "https://adventurewave-labs.github.io/quiet-places/"
         for path, heading, href, label, destination, destination_heading in (
@@ -128,7 +170,6 @@ class PagesBuildTests(unittest.TestCase):
             self.assertIn(base + "es/", urls)
             self.assertIn(base + "directory/places/bacalar/", urls)
             self.assertEqual(len(urls), len(set(urls)))
-            self.assertIn(base + "directory/llms.txt", (out / "llms.txt").read_text(encoding="utf-8"))
             for name in ("sitemap.xml", "llms.txt"):
                 self.assertEqual((out / name).read_bytes(), (ROOT / "docs" / name).read_bytes())
             live = ROOT / "docs/directory"

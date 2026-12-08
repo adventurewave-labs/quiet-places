@@ -11,6 +11,8 @@ Place profiles link to public sources and each place's own contact channels.
 - [English directory](https://adventurewave-labs.github.io/quiet-places/directory/)
 - [Directorio en español](https://adventurewave-labs.github.io/quiet-places/directory/es/)
 - [Relocation guides](https://adventurewave-labs.github.io/quiet-places/directory/guides/)
+- [Guías de reubicación](https://adventurewave-labs.github.io/quiet-places/directory/es/guias/)
 - [Residency program](https://adventurewave-labs.github.io/quiet-places/directory/match/)
+- [Programa de residencias](https://adventurewave-labs.github.io/quiet-places/directory/es/vinculacion/)
 - [Directory sources and context](https://adventurewave-labs.github.io/quiet-places/directory/llms.txt)
 - [Full directory context](https://adventurewave-labs.github.io/quiet-places/directory/llms-full.txt)
