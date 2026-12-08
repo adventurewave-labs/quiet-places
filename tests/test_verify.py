@@ -1,11 +1,41 @@
-"""Unit tests for verify.py's redirect classification."""
+"""Unit tests for verify.py's URL checks."""
 
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import verify  # noqa: E402
+
+
+class Check(unittest.TestCase):
+    url = "https://a.com/x"
+
+    @patch("verify.subprocess.run")
+    @patch("verify.urllib.request.urlopen")
+    def test_head_404_retries_get_successfully(self, urlopen, curl):
+        response = urlopen.return_value.__enter__.return_value
+        response.status = 200
+        response.geturl.return_value = self.url
+        urlopen.side_effect = [HTTPError(self.url, 404, "Not Found", None, None), urlopen.return_value]
+
+        self.assertEqual(verify.check(self.url), (200, self.url))
+        self.assertEqual(
+            [(call.args[0].get_method(), call.args[0].full_url) for call in urlopen.call_args_list],
+            [("HEAD", self.url), ("GET", self.url)],
+        )
+        curl.assert_not_called()
+
+    @patch("verify.subprocess.run")
+    @patch("verify.urllib.request.urlopen")
+    def test_head_and_get_404_report_http_404(self, urlopen, curl):
+        urlopen.side_effect = HTTPError(self.url, 404, "Not Found", None, None)
+
+        self.assertEqual(verify.check(self.url), (None, "HTTP 404"))
+        self.assertEqual([call.args[0].get_method() for call in urlopen.call_args_list], ["HEAD", "GET"])
+        curl.assert_not_called()
 
 
 class Classify(unittest.TestCase):
